@@ -32,6 +32,30 @@ Così ho deciso di costruire uno strumento che facesse una cosa sola, ma bene: l
 - Le correzioni fatte da un chatbot possono contenere errori: ogni voto resta modificabile.
 - I panieri non sono inclusi nel repository: ognuno carica il proprio.
 
+## Lavorarci in proprio
+
+Chiunque può prendere una copia del progetto e provarlo o modificarlo sul proprio computer, con un assistente IA o a mano. Il simulatore è tutto in `index.html`, senza passaggi di build.
+
+**Con [Claude Code](https://claude.com/claude-code)** (o un altro assistente di programmazione): si clona il repository e lo si avvia nella cartella.
+
+```bash
+git clone https://github.com/Max028/eCampus-Exam-Simulator.git simulatore-esame
+cd simulatore-esame
+claude
+```
+
+Poi basta chiedere a parole, per esempio *«avvia il simulatore in locale»* o *«aggiungi una modalità con 10 domande»*. Dal browser si può anche fare un fork del repository e aprirlo su [claude.ai/code](https://claude.ai/code).
+
+**A mano**: si apre la cartella in un editor qualsiasi e si serve la pagina con un piccolo server locale (aprire `index.html` con doppio clic non basta, perché il browser blocca il caricamento di pdf.js da file):
+
+```bash
+python -m http.server 8000
+```
+
+e poi si apre `http://localhost:8000`.
+
+Per proporre una modifica: push sul proprio fork e pull request.
+
 ## Componenti di terze parti
 
 - [pdf.js](https://github.com/mozilla/pdf.js) 4.10.38 di Mozilla, licenza Apache 2.0: `vendor/pdfjs/`
