@@ -1416,7 +1416,9 @@ const isAnswered = it => it.type === "mc" ? it.answer !== null : it.answer.trim(
 const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0"); };
 let confirming = false;
 // in training a closed answer is final once given: the feedback shows right away
-const isLocked = it => exam.mode === "train" && it.type === "mc" && it.answer !== null;
+// training shows the saved solution as soon as you answer, so from then on the answer is frozen;
+// a question without a saved solution shows nothing, so its answer stays editable as in the other modes
+const isLocked = it => exam.mode === "train" && it.type === "mc" && it.answer !== null && it.known != null;
 const save = () => store.set(LS_EXAM, exam);
 
 function renderExam() {
@@ -1426,11 +1428,12 @@ function renderExam() {
   const done = exam.items.filter(isAnswered).length;
   const unanswered = n - done;
   const navBtns = exam.items.map((x, i) => `<button data-go="${i}" class="${i === exam.cur ? "cur" : isAnswered(x) ? "done" : ""} ${x.type === "open" ? "open" : ""} ${exam.flags.includes(i) ? "flag" : ""}" aria-label="Domanda ${i + 1}${isAnswered(x) ? ", risposta data" : ""}">${i + 1}</button>`).join("");
-  const lock = isLocked(it), fb = lock && it.known != null;
-  const optCls = i => fb ? (i === it.known ? "right" : i === it.answer ? "bad" : "") : it.answer === i ? "sel" : "";
-  const feedback = !lock ? "" : fb
+  const lock = isLocked(it);
+  const optCls = i => lock ? (i === it.known ? "right" : i === it.answer ? "bad" : "") : it.answer === i ? "sel" : "";
+  const feedback = lock
     ? `<p class="why" role="status"><b>${it.answer === it.known ? "Giusto." : `Sbagliato: la risposta giusta è la ${L(it.known)}.`}</b>${it.knownWhy ? ` ${esc(it.knownWhy)}` : ""}</p>`
-    : `<p class="hint" role="status">Questa domanda non è ancora stata corretta in una prova precedente: vedrai la risposta giusta alla consegna.</p>`;
+    : exam.mode === "train" && it.type === "mc" && it.answer !== null
+    ? `<p class="hint" role="status">Questa domanda non è ancora stata corretta in una prova precedente: vedrai la risposta giusta alla consegna. Fino ad allora puoi cambiare risposta.</p>` : "";
   const body = it.type === "mc"
     ? `<div class="opts" role="radiogroup" aria-label="Opzioni di risposta">${it.options.map((o, i) => `<button class="opt ${optCls(i)}" role="radio" aria-checked="${it.answer === i}" data-opt="${i}" ${lock ? "disabled" : ""}><span class="k">${L(i)}</span><span class="v">${esc(o)}</span></button>`).join("")}</div>${SHORT_NOTE[it.short] ? `<p class="hint">${SHORT_NOTE[it.short](it.options.length)}</p>` : ""}${feedback}`
     : `<div><textarea id="ans-${exam.cur}" placeholder="Scrivi qui la tua risposta…">${esc(it.answer)}</textarea><div class="hint" id="wc"></div></div>`;
