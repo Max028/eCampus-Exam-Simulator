@@ -54,7 +54,7 @@ python -m http.server 8000
 
 e poi si apre `http://localhost:8000`.
 
-Per proporre una modifica: push sul proprio fork e pull request.
+Per proporre una modifica, la si carica sul proprio fork e si apre una pull request.
 
 ## Componenti di terze parti
 
